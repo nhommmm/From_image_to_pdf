@@ -39,8 +39,8 @@ def test_main_window_init_controls_and_queue(qapp: QApplication, tmp_path: Path)
     win = MainWindow()
     try:
         assert win.tabs.count() == 2
-        assert win.tabs.tabText(0) == "Ảnh sang PDF"
-        assert "Đổi định dạng" in win.tabs.tabText(1)
+        assert win.tabs.tabText(0) == "Images to PDF"
+        assert win.tabs.tabText(1) == "Batch image conversion"
 
         # Quality slider enabled for JPG/WEBP, disabled for PNG/ICO
         win.tabs.setCurrentIndex(1)
@@ -106,7 +106,7 @@ def test_main_window_batch_conversion_via_worker(qapp: QApplication, tmp_path: P
         assert out_pdf.exists()
         with pikepdf.open(out_pdf) as pdf:
             assert len(pdf.pages) == 2
-        assert "Hoàn tất" in win.status_label.text()
+        assert "Completed" in win.status_label.text()
         assert win.log_box.toPlainText().strip() != ""
     finally:
         win.close()

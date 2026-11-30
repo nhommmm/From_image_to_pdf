@@ -419,7 +419,7 @@ def convert_images_to_pdf(
     cancelled = False
 
     if total == 0:
-        _emit_log(log_cb, "Không có ảnh nào để chuyển đổi.")
+        _emit_log(log_cb, "No images to convert.")
         return BatchResult(results=[], output_files=[], cancelled=False, succeeded=0, failed=0)
 
     options.output_dir.mkdir(parents=True, exist_ok=True)
@@ -436,10 +436,10 @@ def convert_images_to_pdf(
             for idx, src in enumerate(source_paths, start=1):
                 if is_cancelled is not None and is_cancelled():
                     cancelled = True
-                    _emit_log(log_cb, "Đã hủy tiến trình chuyển đổi PDF.")
+                    _emit_log(log_cb, "PDF conversion cancelled.")
                     break
 
-                _emit_progress(progress_cb, idx - 1, total, f"Đang xử lý {src.name}...")
+                _emit_progress(progress_cb, idx - 1, total, f"Processing {src.name}...")
                 try:
                     prepared = _prepare_temp_image_for_pdf(
                         src=src,
@@ -450,7 +450,7 @@ def convert_images_to_pdf(
                     )
                     prepared_paths.append(prepared)
                     valid_sources.append(src)
-                    _emit_log(log_cb, f"[OK] Đã chuẩn bị: {src.name}")
+                    _emit_log(log_cb, f"[OK] Prepared: {src.name}")
                 except (
                     Image.DecompressionBombError,
                     Image.DecompressionBombWarning,
@@ -459,13 +459,13 @@ def convert_images_to_pdf(
                     ValueError,
                     Exception,
                 ) as exc:
-                    msg = f"Bỏ qua {src.name}: {exc}"
+                    msg = f"Skipped {src.name}: {exc}"
                     logger.warning(msg)
-                    _emit_log(log_cb, f"[LỖI] {msg}")
+                    _emit_log(log_cb, f"[ERROR] {msg}")
                     results.append(
                         FileResult(source=src, output=None, success=False, message=str(exc))
                     )
-                _emit_progress(progress_cb, idx, total, f"Đã xử lý {src.name}")
+                _emit_progress(progress_cb, idx, total, f"Processed {src.name}")
 
             if cancelled:
                 return BatchResult(
@@ -477,7 +477,7 @@ def convert_images_to_pdf(
                 )
 
             if not prepared_paths:
-                _emit_log(log_cb, "[LỖI] Không có ảnh hợp lệ nào để tạo file PDF.")
+                _emit_log(log_cb, "[ERROR] No valid images available to create a PDF.")
                 return BatchResult(
                     results=results,
                     output_files=[],
@@ -497,7 +497,7 @@ def convert_images_to_pdf(
 
             if is_cancelled is not None and is_cancelled():
                 cancelled = True
-                _emit_log(log_cb, "Đã hủy trước khi ghi file PDF.")
+                _emit_log(log_cb, "Cancelled before writing PDF file.")
                 return BatchResult(
                     results=results,
                     output_files=[],
@@ -519,17 +519,17 @@ def convert_images_to_pdf(
                             source=src,
                             output=target_pdf,
                             success=True,
-                            message=f"Đã gộp vào {target_pdf.name}",
+                            message=f"Merged into {target_pdf.name}",
                         )
                     )
                 _emit_log(
                     log_cb,
-                    f"[THÀNH CÔNG] Đã tạo {target_pdf.name} ({len(valid_sources)}/{total} ảnh).",
+                    f"[DONE] Created {target_pdf.name} ({len(valid_sources)}/{total} images).",
                 )
             except Exception as exc:
-                msg = f"Không thể tạo {target_pdf.name}: {exc}"
+                msg = f"Failed to create {target_pdf.name}: {exc}"
                 logger.exception(msg)
-                _emit_log(log_cb, f"[LỖI] {msg}")
+                _emit_log(log_cb, f"[ERROR] {msg}")
                 for src in valid_sources:
                     results.append(
                         FileResult(source=src, output=None, success=False, message=str(exc))
@@ -538,10 +538,10 @@ def convert_images_to_pdf(
             for idx, src in enumerate(source_paths, start=1):
                 if is_cancelled is not None and is_cancelled():
                     cancelled = True
-                    _emit_log(log_cb, "Đã hủy tiến trình chuyển đổi PDF.")
+                    _emit_log(log_cb, "PDF conversion cancelled.")
                     break
 
-                _emit_progress(progress_cb, idx - 1, total, f"Đang tạo PDF cho {src.name}...")
+                _emit_progress(progress_cb, idx - 1, total, f"Creating PDF for {src.name}...")
                 temp_img: Path | None = None
                 try:
                     temp_img = _prepare_temp_image_for_pdf(
@@ -553,7 +553,7 @@ def convert_images_to_pdf(
                     )
                     if is_cancelled is not None and is_cancelled():
                         cancelled = True
-                        _emit_log(log_cb, "Đã hủy tiến trình chuyển đổi PDF.")
+                        _emit_log(log_cb, "PDF conversion cancelled.")
                         break
 
                     target_pdf = reserve_output_path(
@@ -574,7 +574,7 @@ def convert_images_to_pdf(
                             source=src,
                             output=target_pdf,
                             success=True,
-                            message=f"Đã xuất {target_pdf.name}",
+                            message=f"Exported {target_pdf.name}",
                         )
                     )
                     _emit_log(log_cb, f"[OK] {src.name} -> {target_pdf.name}")
@@ -588,7 +588,7 @@ def convert_images_to_pdf(
                 ) as exc:
                     msg = f"{src.name}: {exc}"
                     logger.warning(msg)
-                    _emit_log(log_cb, f"[LỖI] {msg}")
+                    _emit_log(log_cb, f"[ERROR] {msg}")
                     results.append(
                         FileResult(source=src, output=None, success=False, message=str(exc))
                     )
@@ -599,7 +599,7 @@ def convert_images_to_pdf(
                         except OSError:
                             pass
 
-                _emit_progress(progress_cb, idx, total, f"Xong {src.name}")
+                _emit_progress(progress_cb, idx, total, f"Finished {src.name}")
 
     succeeded = sum(1 for r in results if r.success)
     failed = sum(1 for r in results if not r.success)
@@ -622,7 +622,7 @@ def convert_images_format(
     """Batch-convert images to another format with optional downscale-only resize."""
     fmt_key = options.target_format.strip().upper()
     if fmt_key not in FORMAT_SPECS:
-        raise ValueError(f"Định dạng đích không được hỗ trợ: {options.target_format}")
+        raise ValueError(f"Unsupported target format: {options.target_format}")
 
     pillow_format, out_ext, allow_alpha = FORMAT_SPECS[fmt_key]
     source_paths = [Path(p) for p in paths]
@@ -632,7 +632,7 @@ def convert_images_format(
     cancelled = False
 
     if total == 0:
-        _emit_log(log_cb, "Không có ảnh nào để chuyển đổi.")
+        _emit_log(log_cb, "No images to convert.")
         return BatchResult(results=[], output_files=[], cancelled=False, succeeded=0, failed=0)
 
     options.output_dir.mkdir(parents=True, exist_ok=True)
@@ -642,10 +642,10 @@ def convert_images_format(
     for idx, src in enumerate(source_paths, start=1):
         if is_cancelled is not None and is_cancelled():
             cancelled = True
-            _emit_log(log_cb, "Đã hủy tiến trình chuyển đổi định dạng.")
+            _emit_log(log_cb, "Image format conversion cancelled.")
             break
 
-        _emit_progress(progress_cb, idx - 1, total, f"Đang chuyển {src.name}...")
+        _emit_progress(progress_cb, idx - 1, total, f"Converting {src.name}...")
         img: Image.Image | None = None
         try:
             img = _open_and_normalize(src, allow_alpha=allow_alpha)
@@ -670,7 +670,7 @@ def convert_images_format(
 
             if is_cancelled is not None and is_cancelled():
                 cancelled = True
-                _emit_log(log_cb, "Đã hủy tiến trình chuyển đổi định dạng.")
+                _emit_log(log_cb, "Image format conversion cancelled.")
                 break
 
             target_path = reserve_output_path(
@@ -687,7 +687,7 @@ def convert_images_format(
                     source=src,
                     output=target_path,
                     success=True,
-                    message=f"Đã lưu {target_path.name}",
+                    message=f"Saved {target_path.name}",
                 )
             )
             _emit_log(log_cb, f"[OK] {src.name} -> {target_path.name}")
@@ -701,7 +701,7 @@ def convert_images_format(
         ) as exc:
             msg = f"{src.name}: {exc}"
             logger.warning(msg)
-            _emit_log(log_cb, f"[LỖI] {msg}")
+            _emit_log(log_cb, f"[ERROR] {msg}")
             results.append(
                 FileResult(source=src, output=None, success=False, message=str(exc))
             )
@@ -709,7 +709,7 @@ def convert_images_format(
             if img is not None:
                 img.close()
 
-        _emit_progress(progress_cb, idx, total, f"Xong {src.name}")
+        _emit_progress(progress_cb, idx, total, f"Finished {src.name}")
 
     succeeded = sum(1 for r in results if r.success)
     failed = sum(1 for r in results if not r.success)

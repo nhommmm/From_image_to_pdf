@@ -319,7 +319,7 @@ class MainWindow(QMainWindow):
         self.title_label = QLabel("From Nhom To PDF")
         self.title_label.setObjectName("titleLabel")
         self.subtitle_label = QLabel(
-            "Chuyển ảnh sang PDF & đổi định dạng hàng loạt — 100% Offline trên Windows"
+            "Batch image-to-PDF & format converter — 100% Offline on Windows"
         )
         self.subtitle_label.setObjectName("mutedLabel")
         title_col.addWidget(self.title_label)
@@ -337,15 +337,15 @@ class MainWindow(QMainWindow):
         root_layout.addWidget(splitter, 1)
 
         # Left pane: Queue
-        queue_group = QGroupBox("Danh sách ảnh đầu vào")
+        queue_group = QGroupBox("Input Images")
         queue_layout = QVBoxLayout(queue_group)
         queue_layout.setSpacing(8)
 
         queue_top = QHBoxLayout()
-        self.drop_hint_label = QLabel("Kéo thả nhiều ảnh hoặc cả thư mục vào đây (hỗ trợ kéo để đổi thứ tự)")
+        self.drop_hint_label = QLabel("Drag & drop images or folders here (drag items to reorder)")
         self.drop_hint_label.setObjectName("mutedLabel")
         self.drop_hint_label.setWordWrap(True)
-        self.count_label = QLabel("0 ảnh")
+        self.count_label = QLabel("0 images")
         self.count_label.setObjectName("badgeLabel")
         queue_top.addWidget(self.drop_hint_label, 1)
         queue_top.addWidget(self.count_label, 0)
@@ -356,11 +356,11 @@ class MainWindow(QMainWindow):
 
         list_btn_row = QHBoxLayout()
         list_btn_row.setSpacing(6)
-        self.add_btn = QPushButton("Thêm ảnh")
-        self.remove_selected_btn = QPushButton("Xóa ảnh đang chọn")
-        self.clear_all_btn = QPushButton("Xóa tất cả")
-        self.move_up_btn = QPushButton("Lên")
-        self.move_down_btn = QPushButton("Xuống")
+        self.add_btn = QPushButton("Add images")
+        self.remove_selected_btn = QPushButton("Remove selected")
+        self.clear_all_btn = QPushButton("Clear all")
+        self.move_up_btn = QPushButton("Move up")
+        self.move_down_btn = QPushButton("Move down")
         list_btn_row.addWidget(self.add_btn)
         list_btn_row.addWidget(self.remove_selected_btn)
         list_btn_row.addWidget(self.clear_all_btn)
@@ -378,35 +378,35 @@ class MainWindow(QMainWindow):
         right_layout.setSpacing(10)
 
         self.tabs = QTabWidget()
-        self.tabs.addTab(self._build_pdf_tab(), "Ảnh sang PDF")
-        self.tabs.addTab(self._build_format_tab(), "Đổi định dạng ảnh hàng loạt")
+        self.tabs.addTab(self._build_pdf_tab(), "Images to PDF")
+        self.tabs.addTab(self._build_format_tab(), "Batch image conversion")
         right_layout.addWidget(self.tabs)
 
         # Output group
-        out_group = QGroupBox("Thư mục lưu && Xử lý")
+        out_group = QGroupBox("Output && Processing")
         out_layout = QVBoxLayout(out_group)
         out_layout.setSpacing(8)
 
         dir_row = QHBoxLayout()
-        dir_row.addWidget(QLabel("Thư mục lưu:"))
+        dir_row.addWidget(QLabel("Output folder:"))
         self.output_dir_edit = QLineEdit()
-        self.output_dir_edit.setPlaceholderText("Mặc định: converted_output trong thư mục ảnh đầu tiên")
-        self.browse_output_btn = QPushButton("Chọn thư mục...")
+        self.output_dir_edit.setPlaceholderText("Default: converted_output inside the first image's folder")
+        self.browse_output_btn = QPushButton("Browse...")
         dir_row.addWidget(self.output_dir_edit, 1)
         dir_row.addWidget(self.browse_output_btn)
         out_layout.addLayout(dir_row)
 
-        self.overwrite_checkbox = QCheckBox("Ghi đè nếu trùng tên (tắt = tự thêm _1, _2...)")
+        self.overwrite_checkbox = QCheckBox("Overwrite if file exists (off = auto-append _1, _2...)")
         self.overwrite_checkbox.setChecked(False)
         out_layout.addWidget(self.overwrite_checkbox)
 
         action_row = QHBoxLayout()
         action_row.setSpacing(8)
-        self.start_btn = QPushButton("Bắt đầu chuyển đổi")
+        self.start_btn = QPushButton("Start conversion")
         self.start_btn.setObjectName("primaryBtn")
-        self.cancel_btn = QPushButton("Hủy")
+        self.cancel_btn = QPushButton("Cancel")
         self.cancel_btn.setObjectName("dangerBtn")
-        self.open_output_btn = QPushButton("Mở thư mục kết quả")
+        self.open_output_btn = QPushButton("Open output folder")
         action_row.addWidget(self.start_btn)
         action_row.addWidget(self.cancel_btn)
         action_row.addStretch(1)
@@ -418,14 +418,14 @@ class MainWindow(QMainWindow):
         self.progress_bar.setValue(0)
         out_layout.addWidget(self.progress_bar)
 
-        self.status_label = QLabel("Sẵn sàng.")
+        self.status_label = QLabel("Ready.")
         self.status_label.setObjectName("mutedLabel")
         out_layout.addWidget(self.status_label)
 
         right_layout.addWidget(out_group)
 
         # Log box
-        log_group = QGroupBox("Nhật ký xử lý")
+        log_group = QGroupBox("Processing Log")
         log_layout = QVBoxLayout(log_group)
         self.log_box = QPlainTextEdit()
         self.log_box.setReadOnly(True)
@@ -443,8 +443,8 @@ class MainWindow(QMainWindow):
         layout.setVerticalSpacing(10)
 
         # Grouping mode
-        self.pdf_merge_radio = QRadioButton("Gộp thành 1 file PDF")
-        self.pdf_split_radio = QRadioButton("Mỗi ảnh 1 file PDF riêng")
+        self.pdf_merge_radio = QRadioButton("Merge into one PDF file")
+        self.pdf_split_radio = QRadioButton("One PDF per image")
         self.pdf_merge_radio.setChecked(True)
         mode_group = QButtonGroup(self)
         mode_group.addButton(self.pdf_merge_radio)
@@ -454,25 +454,25 @@ class MainWindow(QMainWindow):
         mode_row.addWidget(self.pdf_merge_radio)
         mode_row.addWidget(self.pdf_split_radio)
         mode_row.addStretch(1)
-        layout.addWidget(QLabel("Chế độ xuất:"), 0, 0)
+        layout.addWidget(QLabel("Output mode:"), 0, 0)
         layout.addLayout(mode_row, 0, 1)
 
         # Merged PDF filename
         self.merged_name_edit = QLineEdit("merged.pdf")
-        layout.addWidget(QLabel("Tên file PDF gộp:"), 1, 0)
+        layout.addWidget(QLabel("Merged PDF name:"), 1, 0)
         layout.addWidget(self.merged_name_edit, 1, 1)
 
         # Page size
         self.page_size_combo = QComboBox()
-        self.page_size_combo.addItem("Vừa khít theo ảnh gốc (Auto)", PageSize.AUTO)
-        self.page_size_combo.addItem("A4 Dọc", PageSize.A4_PORTRAIT)
-        self.page_size_combo.addItem("A4 Ngang", PageSize.A4_LANDSCAPE)
-        layout.addWidget(QLabel("Khổ giấy:"), 2, 0)
+        self.page_size_combo.addItem("Fit to original image (Auto)", PageSize.AUTO)
+        self.page_size_combo.addItem("A4 Portrait", PageSize.A4_PORTRAIT)
+        self.page_size_combo.addItem("A4 Landscape", PageSize.A4_LANDSCAPE)
+        layout.addWidget(QLabel("Page size:"), 2, 0)
         layout.addWidget(self.page_size_combo, 2, 1)
 
         # Quality
-        self.pdf_lossless_radio = QRadioButton("Lossless (không nén mất dữ liệu)")
-        self.pdf_jpeg_radio = QRadioButton("Nén JPEG")
+        self.pdf_lossless_radio = QRadioButton("Lossless")
+        self.pdf_jpeg_radio = QRadioButton("JPEG compression")
         self.pdf_lossless_radio.setChecked(True)
         q_group = QButtonGroup(self)
         q_group.addButton(self.pdf_lossless_radio)
@@ -487,7 +487,7 @@ class MainWindow(QMainWindow):
         self.pdf_jpeg_spin.setSuffix("%")
         qual_row.addWidget(self.pdf_jpeg_spin)
         qual_row.addStretch(1)
-        layout.addWidget(QLabel("Chất lượng:"), 3, 0)
+        layout.addWidget(QLabel("Quality:"), 3, 0)
         layout.addLayout(qual_row, 3, 1)
 
         layout.setRowStretch(4, 1)
@@ -503,7 +503,7 @@ class MainWindow(QMainWindow):
         self.target_format_combo = QComboBox()
         for fmt in ("JPG", "PNG", "WEBP", "BMP", "TIFF", "ICO"):
             self.target_format_combo.addItem(fmt, fmt)
-        layout.addWidget(QLabel("Định dạng đích:"), 0, 0)
+        layout.addWidget(QLabel("Target format:"), 0, 0)
         layout.addWidget(self.target_format_combo, 0, 1)
 
         # Quality slider 1-100 (default 90)
@@ -520,7 +520,7 @@ class MainWindow(QMainWindow):
 
         # Resize toggle + max width
         resize_row = QHBoxLayout()
-        self.resize_checkbox = QCheckBox("Giới hạn chiều rộng tối đa")
+        self.resize_checkbox = QCheckBox("Max width limit")
         self.max_width_spin = QSpinBox()
         self.max_width_spin.setRange(64, 20000)
         self.max_width_spin.setValue(1920)
@@ -528,10 +528,10 @@ class MainWindow(QMainWindow):
         resize_row.addWidget(self.resize_checkbox)
         resize_row.addWidget(self.max_width_spin)
         resize_row.addStretch(1)
-        layout.addWidget(QLabel("Thu nhỏ ảnh:"), 2, 0)
+        layout.addWidget(QLabel("Resize:"), 2, 0)
         layout.addLayout(resize_row, 2, 1)
 
-        note = QLabel("Giữ đúng tỷ lệ khung hình; không phóng to ảnh nhỏ hơn chiều rộng tối đa.")
+        note = QLabel("Preserves aspect ratio; never upscales smaller images.")
         note.setObjectName("mutedLabel")
         note.setWordWrap(True)
         layout.addWidget(note, 3, 1)
@@ -581,16 +581,16 @@ class MainWindow(QMainWindow):
         ext_globs = " ".join(f"*{ext}" for ext in sorted(SUPPORTED_EXTENSIONS))
         files, _ = QFileDialog.getOpenFileNames(
             self,
-            "Chọn ảnh để chuyển đổi",
+            "Select images to convert",
             "",
-            f"Tệp ảnh ({ext_globs});;Tất cả tệp (*.*)",
+            f"Image files ({ext_globs});;All files (*.*)",
         )
         if files:
             self.add_paths([Path(f) for f in files])
 
     def _on_browse_output(self) -> None:
         initial = self.output_dir_edit.text().strip() or ""
-        chosen = QFileDialog.getExistingDirectory(self, "Chọn thư mục lưu kết quả", initial)
+        chosen = QFileDialog.getExistingDirectory(self, "Select output folder", initial)
         if chosen:
             self._custom_output_dir = True
             self.output_dir_edit.setText(chosen)
@@ -602,7 +602,7 @@ class MainWindow(QMainWindow):
         for path in new_paths:
             meta = read_image_metadata(path)
             if meta.error:
-                text = f"{path.name}  |  LỖI ({format_file_size(meta.size_bytes)})  —  {meta.error}"
+                text = f"{path.name}  |  ERROR ({format_file_size(meta.size_bytes)})  —  {meta.error}"
                 item = QListWidgetItem(text)
                 item.setForeground(QColor("#f87171"))
             else:
@@ -673,7 +673,7 @@ class MainWindow(QMainWindow):
         count = self.image_list.count()
         has_selection = bool(self.image_list.selectedItems())
 
-        self.count_label.setText(f"{count} ảnh")
+        self.count_label.setText("1 image" if count == 1 else f"{count} images")
         self.add_btn.setEnabled(not running)
         self.remove_selected_btn.setEnabled(not running and has_selection)
         self.clear_all_btn.setEnabled(not running and count > 0)
@@ -744,7 +744,7 @@ class MainWindow(QMainWindow):
             return
         paths = self.get_image_paths()
         if not paths:
-            QMessageBox.information(self, "Thông báo", "Vui lòng thêm ít nhất một ảnh.")
+            QMessageBox.information(self, "Notice", "Please add at least one image.")
             return
 
         options = self.build_current_options()
@@ -752,8 +752,8 @@ class MainWindow(QMainWindow):
         self.log_box.clear()
         self.progress_bar.setRange(0, len(paths))
         self.progress_bar.setValue(0)
-        self.status_label.setText("Đang khởi chạy...")
-        self.append_log(f"Bắt đầu xử lý {len(paths)} ảnh -> {options.output_dir}")
+        self.status_label.setText("Starting...")
+        self.append_log(f"Starting conversion of {len(paths)} image(s) -> {options.output_dir}")
 
         self._worker = ConvertWorker(paths=paths, options=options, parent=self)
         self._worker.progress.connect(self._on_worker_progress)
@@ -765,7 +765,7 @@ class MainWindow(QMainWindow):
     def cancel_conversion(self) -> None:
         """Request cancellation of the active worker."""
         if self._worker is not None and self._worker.isRunning():
-            self.status_label.setText("Đang hủy...")
+            self.status_label.setText("Cancelling...")
             self.cancel_btn.setEnabled(False)
             self._worker.cancel()
 
@@ -786,13 +786,13 @@ class MainWindow(QMainWindow):
 
         if result.cancelled:
             self.status_label.setText(
-                f"Đã hủy. Thành công: {result.succeeded}, lỗi: {result.failed}."
+                f"Cancelled. Succeeded: {result.succeeded}, failed: {result.failed}."
             )
         else:
             self.progress_bar.setValue(self.progress_bar.maximum())
             self.status_label.setText(
-                f"Hoàn tất: {result.succeeded} thành công, {result.failed} lỗi, "
-                f"{len(result.output_files)} tệp đầu ra."
+                f"Completed: {result.succeeded} succeeded, {result.failed} failed, "
+                f"{len(result.output_files)} output file(s)."
             )
         self._update_controls_state()
 

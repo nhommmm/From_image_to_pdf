@@ -13,12 +13,12 @@ set "INSTALL_DIR=%LOCALAPPDATA%\Programs\FromNhomToPDF"
 set "EXIT_CODE=0"
 
 if not exist "%VENV_PY%" (
-    echo [ERROR] Khong tim thay Python trong .venv: "%VENV_PY%"
+    echo [ERROR] Python executable not found in .venv: "%VENV_PY%"
     set "EXIT_CODE=1"
     goto :done
 )
 
-echo [1/4] Dong goi ung dung bang PyInstaller...
+echo [1/4] Packaging application with PyInstaller...
 "%VENV_PY%" -m PyInstaller ^
     --onedir ^
     --windowed ^
@@ -37,46 +37,47 @@ echo [1/4] Dong goi ung dung bang PyInstaller...
     --exclude-module PySide6.Qt3DCore ^
     "main.py"
 if errorlevel 1 (
-    echo [ERROR] PyInstaller that bai.
+    echo [ERROR] PyInstaller build failed.
     set "EXIT_CODE=1"
     goto :done
 )
 
 if not exist "dist\FromNhomToPDF\FromNhomToPDF.exe" (
-    echo [ERROR] Khong tim thay file thuc thi sau khi build: "dist\FromNhomToPDF\FromNhomToPDF.exe"
+    echo [ERROR] Built executable not found: "dist\FromNhomToPDF\FromNhomToPDF.exe"
     set "EXIT_CODE=1"
     goto :done
 )
 
-echo [2/4] Dong tien trinh cu (neu dang chay) va xoa ban cai dat cu...
+echo [2/4] Stopping running instance (if any) and removing previous installation...
 taskkill /IM FromNhomToPDF.exe /F >nul 2>&1
+cmd /c exit 0
 if exist "%INSTALL_DIR%" (
     rmdir /S /Q "%INSTALL_DIR%"
-    if errorlevel 1 (
-        echo [ERROR] Khong the xoa thu muc cai dat cu: "%INSTALL_DIR%"
+    if exist "%INSTALL_DIR%" (
+        echo [ERROR] Unable to remove existing installation folder: "%INSTALL_DIR%"
         set "EXIT_CODE=1"
         goto :done
     )
 )
 
-echo [3/4] Sao chep ung dung vao "%INSTALL_DIR%"...
+echo [3/4] Copying application files to "%INSTALL_DIR%"...
 mkdir "%INSTALL_DIR%" >nul 2>&1
 xcopy "dist\FromNhomToPDF\*" "%INSTALL_DIR%\" /E /I /Y /Q >nul
 if errorlevel 1 (
-    echo [ERROR] Sao chep file cai dat that bai.
+    echo [ERROR] Failed to copy application files.
     set "EXIT_CODE=1"
     goto :done
 )
 
-echo [4/4] Tao shortcut Start Menu va Desktop...
+echo [4/4] Creating Start Menu and Desktop shortcuts...
 powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\create_shortcuts.ps1" -InstallDir "%INSTALL_DIR%"
 if errorlevel 1 (
-    echo [ERROR] Tao shortcut that bai.
+    echo [ERROR] Failed to create shortcuts.
     set "EXIT_CODE=1"
     goto :done
 )
 
-echo [OK] Da cai dat thanh cong From Nhom To PDF tai "%INSTALL_DIR%".
+echo [OK] Successfully installed From Nhom To PDF at "%INSTALL_DIR%".
 
 :done
 popd

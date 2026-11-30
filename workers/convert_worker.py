@@ -69,7 +69,7 @@ class ConvertWorker(QThread):
                 raise TypeError(f"Unsupported options type: {type(self._options)!r}")
         except Exception as exc:
             logger.exception("Unexpected error in ConvertWorker: %s", exc)
-            self.log_message.emit(f"[LỖI NGHIÊM TRỌNG] {exc}")
+            self.log_message.emit(f"[FATAL ERROR] {exc}")
             result = BatchResult(
                 results=[],
                 output_files=[],

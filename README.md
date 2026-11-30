@@ -5,56 +5,56 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows&logoColor=white)
 ![Offline](https://img.shields.io/badge/Network-100%25%20Offline-0F172A)
 
-Ứng dụng desktop Windows tối giản, tốc độ cao giúp chuyển đổi hàng loạt ảnh sang PDF và đổi định dạng ảnh — chạy **100% offline**, không kết nối mạng, không thu thập dữ liệu.
+A fast, minimalist Windows desktop application for batch converting images to PDF and converting between image formats — **100% offline**, with zero network requests and zero telemetry.
 
 ---
 
-## Cam kết 100% Offline
+## 100% Offline Guarantee
 
-- Mã nguồn ứng dụng (`main.py`, `core/`, `workers/`, `ui/`) **không import** bất kỳ thư viện mạng nào (`requests`, `urllib`, `urllib3`, `httpx`, `aiohttp`, `socket`, `http`, `ftplib`, `smtplib`, `telnetlib`, `xmlrpc`, `ssl`, `webbrowser`, `PySide6.QtNetwork`, `PySide6.QtWebEngine*`).
-- Không có telemetry, analytics, kiểm tra cập nhật tự động hay gửi tệp ra ngoài máy.
-- Có bài kiểm thử AST tự động trong `tests/test_converter.py` (`test_offline_no_network_imports_and_core_no_pyside6`) quét toàn bộ mã nguồn dự án để chứng minh không có import mạng bị cấm và lớp `core/` hoàn toàn tách biệt khỏi `PySide6`.
-
----
-
-## Tính năng chính
-
-- **Giao diện Dark Mode hiện đại (PySide6 / Qt6)**: hỗ trợ High-DPI, hiển thị icon riêng trên cửa sổ, Start Menu và Taskbar Windows.
-- **Kéo-thả linh hoạt**: kéo nhiều file ảnh hoặc cả thư mục từ Windows Explorer (quét đệ quy, tự bỏ trùng lặp) và kéo thả trực tiếp trong danh sách để sắp xếp thứ tự.
-- **Ảnh sang PDF**:
-  - Gộp nhiều ảnh thành 1 tệp PDF hoặc xuất mỗi ảnh thành 1 tệp PDF riêng.
-  - Khổ giấy: `Vừa khít theo ảnh gốc (Auto)`, `A4 Dọc`, `A4 Ngang` (tự căn giữa trang, giữ nguyên tỷ lệ).
-  - Chất lượng: `Lossless` hoặc `Nén JPEG (60–95%)`.
-- **Đổi định dạng ảnh hàng loạt**:
-  - Hỗ trợ đích: `JPG`, `PNG`, `WEBP`, `BMP`, `TIFF`, `ICO` (tự thu nhỏ tối đa `256×256` giữ tỷ lệ cho ICO).
-  - Thanh trượt `Quality` (1–100) cho `JPG`/`WEBP`.
-  - Thu nhỏ theo chiều rộng tối đa (giữ tỷ lệ, **không phóng to** ảnh nhỏ hơn).
-- **Xử lý bền vững mọi edge case**:
-  - Chuẩn hóa kênh màu `RGBA`/`LA`/`P`/`CMYK` sang nền trắng khi xuất JPG/PDF.
-  - Tự xoay theo EXIF Orientation (`ImageOps.exif_transpose`).
-  - Hỗ trợ ảnh `.heic`/`.heif` qua `pillow-heif`, ảnh động GIF (lấy khung đầu), đường dẫn tiếng Việt có dấu.
-  - Đọc/xử lý an toàn từng tệp (bắt `DecompressionBomb`, file hỏng), ghi nguyên tử qua tệp tạm, hỗ trợ `Hủy` giữa chừng không để lại file dở, tự đánh số `_1`, `_2` khi trùng tên.
+- Application source code (`main.py`, `core/`, `workers/`, `ui/`) **never imports** any networking libraries (`requests`, `urllib`, `urllib3`, `httpx`, `aiohttp`, `socket`, `http`, `ftplib`, `smtplib`, `telnetlib`, `xmlrpc`, `ssl`, `webbrowser`, `PySide6.QtNetwork`, `PySide6.QtWebEngine*`).
+- No telemetry, analytics, update checks, or external uploads — all files stay strictly on your machine.
+- An automated AST test in `tests/test_converter.py` (`test_offline_no_network_imports_and_core_no_pyside6`) scans the entire application source tree to verify zero forbidden network imports and full separation of `core/` from `PySide6`.
 
 ---
 
-## Ảnh chụp màn hình
+## Key Features
 
-> *Lưu ý: Các ảnh dưới đây được chụp tự động bằng Qt ở chế độ `QT_QPA_PLATFORM=offscreen`, nên font chữ có thể hơi khác nhẹ so với bản hiển thị trực tiếp trên Windows Desktop.*
-
-### 1. Tab Ảnh sang PDF
-![Ảnh sang PDF](docs/screenshots/01-image-to-pdf.png)
-
-### 2. Tab Đổi định dạng ảnh hàng loạt
-![Đổi định dạng ảnh](docs/screenshots/02-convert-format.png)
-
-### 3. Tiến trình & Nhật ký xử lý
-![Tiến trình và nhật ký](docs/screenshots/03-progress.png)
+- **Modern Dark-Mode UI (PySide6 / Qt6)**: High-DPI ready, with dedicated application icon on the window, Windows Start Menu, and Taskbar.
+- **Flexible Drag & Drop**: Drop multiple image files or entire folders from Windows Explorer (scanned recursively with automatic deduplication), and drag rows directly inside the queue to reorder.
+- **Images to PDF**:
+  - Merge multiple images into a single PDF file or export one PDF per image.
+  - Page sizes: `Fit to original image (Auto)`, `A4 Portrait`, and `A4 Landscape` (centered on page while preserving aspect ratio).
+  - Quality options: `Lossless` or `JPEG compression (60–95%)`.
+- **Batch Image Conversion**:
+  - Supported output formats: `JPG`, `PNG`, `WEBP`, `BMP`, `TIFF`, and `ICO` (automatically downscales ICO images to max `256×256` while preserving aspect ratio).
+  - `Quality` slider (1–100) for `JPG` and `WEBP`.
+  - Optional max-width resize (preserves aspect ratio and **never upscales** smaller images).
+- **Robust Edge-Case Handling**:
+  - Normalizes `RGBA`/`LA`/`P`/`CMYK` color modes and composites transparency onto white before `JPG`/`PDF` export.
+  - Applies EXIF orientation automatically (`ImageOps.exif_transpose`).
+  - Supports `.heic`/`.heif` via `pillow-heif`, animated GIFs (first frame), and Unicode / accented file paths.
+  - Per-file error isolation (corrupt files and `DecompressionBomb` guards), atomic temp-file writes, safe mid-batch cancellation with zero partial output files, and automatic `_1`, `_2` suffixing on name collisions.
 
 ---
 
-## Chạy từ mã nguồn
+## Screenshots
 
-Yêu cầu **Python 3.11+** trên Windows:
+> *Note: These screenshots were captured automatically using Qt's `QT_QPA_PLATFORM=offscreen` backend, so font rendering may differ slightly from a live Windows desktop session.*
+
+### 1. Images to PDF Tab
+![Images to PDF](docs/screenshots/01-image-to-pdf.png)
+
+### 2. Batch Image Conversion Tab
+![Batch image conversion](docs/screenshots/02-convert-format.png)
+
+### 3. Progress & Processing Log
+![Progress and log](docs/screenshots/03-progress.png)
+
+---
+
+## Run from Source
+
+Requires **Python 3.11+** on Windows:
 
 ```powershell
 git clone https://github.com/nhommmm/From_image_to_pdf.git
@@ -66,34 +66,34 @@ python -m venv .venv
 
 ---
 
-## Đóng gói & Cài đặt như phần mềm Windows
+## Build & Install on Windows
 
-1. Cài đặt dependencies đóng gói (chỉ cần làm 1 lần):
+1. Install packaging dependencies (one-time setup):
    ```powershell
    .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
    ```
-2. Chạy script đóng gói và cài đặt (không cần quyền Admin):
+2. Run the build and install script (no Administrator privileges required):
    ```cmd
    build_and_install.bat
    ```
-   Ứng dụng sẽ được build bằng `PyInstaller --onedir --windowed` và cài vào:
-   - Thư mục cài đặt: `%LOCALAPPDATA%\Programs\FromNhomToPDF\FromNhomToPDF.exe`
-   - Shortcut: Start Menu (`Programs`) và Desktop (`From Nhom To PDF.lnk`).
+   This packages the app with `PyInstaller --onedir --windowed` and installs it to:
+   - Installation directory: `%LOCALAPPDATA%\Programs\FromNhomToPDF\FromNhomToPDF.exe`
+   - Shortcuts: Start Menu (`Programs`) and Desktop (`From Nhom To PDF.lnk`).
 
 ---
 
-## Chạy kiểm thử (Tests)
+## Running Tests
 
 ```powershell
 set QT_QPA_PLATFORM=offscreen
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Kiểm thử bao gồm: chuyển đổi các hệ màu (`RGBA`, `LA`, `P`, `CMYK`), EXIF Orientation, tên tiếng Việt có dấu, PDF khổ A4, ảnh GIF động, file hỏng/DecompressionBomb, đặt tên chống trùng trong cùng lượt chạy, hủy giữa chừng không để lại file tạm, quét AST chứng minh 100% offline, và kiểm thử UI/Worker với Qt offscreen.
+The test suite verifies color mode normalization (`RGBA`, `LA`, `P`, `CMYK`), EXIF Orientation handling, Unicode filenames, A4 PDF layout dimensions, animated GIFs, corrupt files and `DecompressionBomb` guards, batch name collision reservation, safe cancellation with zero temp leftovers, AST-based offline enforcement, and offscreen Qt UI/worker behavior.
 
 ---
 
-## Cấu trúc thư mục
+## Project Structure
 
 ```text
 From_image_to_pdf/
@@ -133,16 +133,16 @@ From_image_to_pdf/
 
 ---
 
-## Lưu ý
+## Notes
 
-- **Cảnh báo SmartScreen / Windows Defender**: Vì tệp thực thi `.exe` được đóng gói cục bộ và chưa ký số (Code Signing Certificate), Windows SmartScreen hoặc Defender có thể hiển thị cảnh báo trong lần mở đầu tiên. Bạn có thể chọn **More info → Run anyway** hoặc tự build trực tiếp từ mã nguồn bằng `build_and_install.bat`.
-- **Gỡ cài đặt**: Chạy `uninstall_app.bat` để đóng tiến trình (nếu đang chạy), xóa `%LOCALAPPDATA%\Programs\FromNhomToPDF` và gỡ các shortcut ở Start Menu & Desktop.
+- **SmartScreen / Windows Defender Warning**: Because the locally packaged `.exe` is not signed with a commercial Code Signing Certificate, Windows SmartScreen or Defender may show a warning on first launch. Click **More info → Run anyway**, or inspect the source and build locally with `build_and_install.bat`.
+- **Uninstall**: Run `uninstall_app.bat` to stop any running instance, remove `%LOCALAPPDATA%\Programs\FromNhomToPDF`, and delete the Start Menu and Desktop shortcuts.
 
 ---
 
-## Tác giả
+## Author
 
 **Nguyễn Đình Hữu Minh**
 - GitHub: [https://github.com/nhommmm](https://github.com/nhommmm)
 
-Phát hành theo giấy phép [MIT](LICENSE).
+Released under the [MIT License](LICENSE).

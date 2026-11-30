@@ -26,12 +26,12 @@ from ui.main_window import MainWindow
 def _create_sample_images(sample_dir: Path) -> list[Path]:
     """Generate 6 clean synthetic sample images (no personal photos)."""
     specs = [
-        ("01_bao_cao_bia.png", "PNG", (1280, 720), (37, 99, 235), (14, 165, 233)),
-        ("02_bieu_do_doanh_thu.jpg", "JPEG", (1024, 768), (16, 185, 129), (5, 150, 105)),
-        ("03_so_do_kien_truc.webp", "WEBP", (1200, 900), (139, 92, 246), (236, 72, 153)),
-        ("04_hoa_don_scan.tiff", "TIFF", (800, 1120), (245, 158, 11), (239, 68, 68)),
-        ("05_anh_san_pham.png", "PNG", (960, 640), (20, 184, 166), (59, 130, 246)),
-        ("06_phu_luc_tai_lieu.jpg", "JPEG", (1100, 800), (99, 102, 241), (168, 85, 247)),
+        ("01_cover_report.png", "PNG", (1280, 720), (37, 99, 235), (14, 165, 233)),
+        ("02_revenue_chart.jpg", "JPEG", (1024, 768), (16, 185, 129), (5, 150, 105)),
+        ("03_architecture_diagram.webp", "WEBP", (1200, 900), (139, 92, 246), (236, 72, 153)),
+        ("04_scanned_invoice.tiff", "TIFF", (800, 1120), (245, 158, 11), (239, 68, 68)),
+        ("05_product_photo.png", "PNG", (960, 640), (20, 184, 166), (59, 130, 246)),
+        ("06_appendix_notes.jpg", "JPEG", (1100, 800), (99, 102, 241), (168, 85, 247)),
     ]
     created: list[Path] = []
     for idx, (filename, fmt, size, c1, c2) in enumerate(specs, start=1):
@@ -94,15 +94,15 @@ def main() -> int:
         win.image_list.setCurrentRow(0)
         app.processEvents()
 
-        # Screenshot 1: Tab "Ảnh sang PDF"
+        # Screenshot 1: "Images to PDF" tab
         win.tabs.setCurrentIndex(0)
-        win.merged_name_edit.setText("tai_lieu_tong_hop.pdf")
-        win.page_size_combo.setCurrentIndex(1)  # A4 Dọc
+        win.merged_name_edit.setText("combined_document.pdf")
+        win.page_size_combo.setCurrentIndex(1)  # A4 Portrait
         app.processEvents()
         shot1 = out_dir / "01-image-to-pdf.png"
         win.grab().save(str(shot1), "PNG")
 
-        # Screenshot 2: Tab "Đổi định dạng ảnh hàng loạt"
+        # Screenshot 2: "Batch image conversion" tab
         win.tabs.setCurrentIndex(1)
         win.target_format_combo.setCurrentText("WEBP")
         win.format_quality_slider.setValue(90)
